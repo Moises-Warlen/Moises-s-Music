@@ -2,7 +2,9 @@
 
 Player de música para o navegador, com busca no YouTube, playlists, favoritos e envio dos próprios áudios. O site é em React e a API em Node.js com MongoDB.
 
-**[Abrir o projeto](https://moises-music.netlify.app/)** (a API usa hospedagem gratuita e pode levar até um minuto para ligar)
+**[Abrir o projeto](https://player-musica-web.azurewebsites.net)** (hospedagem gratuita, pode levar até um minuto para ligar)
+
+Na demonstração, a busca e o player funcionam sem cadastro. O login, as playlists, os favoritos e o envio de áudios estão no código, mas ficam desligados até o banco ser configurado.
 
 ![Página Minhas músicas com o player aberto](docs/minhas-musicas.png)
 
