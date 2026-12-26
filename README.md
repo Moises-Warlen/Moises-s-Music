@@ -1,232 +1,94 @@
-# 🎧 Moises Music
+# Player de Música Web
 
-Aplicação web full stack inspirada no Spotify, com login pelo Google, playlists, favoritos, upload de áudio e busca de músicas no YouTube.
+Player de música para o navegador, com busca no YouTube, playlists, favoritos e envio dos próprios áudios. O site é em React e a API em Node.js com MongoDB.
 
-Projeto pessoal e educacional, criado por mim para praticar o desenvolvimento de uma aplicação completa, do front-end ao deploy.
+**[Abrir o projeto](https://moises-music.netlify.app/)** (a API usa hospedagem gratuita e pode levar até um minuto para ligar)
 
-🔗 **Projeto online:** https://moises-music.netlify.app/
-📦 **Repositório:** https://github.com/Moises-Warlen/Moises-s-Music
+![Página Minhas músicas com o player aberto](docs/minhas-musicas.png)
 
-> A primeira carga pode levar alguns segundos, porque a API pode estar em modo de espera na hospedagem.
+<img src="docs/celular.png" alt="Página Minhas músicas no celular" width="280">
 
----
+## O que dá para fazer
 
-## 📸 Telas
+- **Sem cadastro:** ver músicas e artistas em alta, buscar no YouTube e ouvir.
+- **Com a conta Google:** favoritar, criar playlists e enviar arquivos MP3, WAV, OGG ou M4A.
+- **Sem internet:** abrir o site e ouvir os áudios enviados que foram guardados no aparelho.
+- **No player:** fila, ordem aleatória, repetição de uma ou de todas, progresso, volume e botões do fone de ouvido.
 
-**Login**
+## Tecnologias
 
-![Tela de login](login.jpg)
+| Parte | Ferramentas |
+|---|---|
+| Site | React 19, Vite, CSS, IndexedDB, Service Worker |
+| API | Node.js, Express 5, Passport (Google OAuth 2.0), Multer, Helmet |
+| Dados | MongoDB com Mongoose, Cloudinary para os áudios |
+| Testes | Node Test Runner, Supertest, Vitest, Testing Library |
+| Publicação | Netlify, Render, Azure App Service, GitHub Actions |
 
-**Página inicial**
+## Decisões técnicas
 
-![Tela inicial](principal.jpg)
+- **Sessão no MongoDB.** O login continua valendo quando o servidor gratuito dorme e reinicia.
+- **Cache das consultas ao YouTube.** Cada busca gasta 100 das 10.000 unidades diárias da API, então respostas repetidas saem da memória.
+- **Vídeo sempre visível.** O YouTube toca no player oficial, com pelo menos 200 x 200 pixels, como pedem as [regras da API](https://developers.google.com/youtube/terms/required-minimum-functionality). Nenhum áudio do YouTube é baixado.
+- **Proteção da API.** Confere a origem dos pedidos, valida os dados recebidos, limita buscas e envios e verifica o conteúdo dos arquivos, não só a extensão.
+- **Site e API juntos ou separados.** Com `SERVE_FRONTEND=true`, a API também entrega o site, e tudo fica em um endereço só.
 
----
-
-## ✨ Funcionalidades
-
-### 🔐 Autenticação
-- Login com **Google OAuth 2.0**
-- Sessão gerenciada com cookies e `express-session`
-
-### 🏠 Página inicial
-- Seções **Músicas em alta**, **Artistas em alta** e **Suas músicas**
-- Botão **Tocar todas** para reproduzir a lista inteira
-- Busca de músicas no YouTube pela barra superior
-- Menu lateral: Home, Minhas músicas, Favoritos, Playlists, Top YouTube, Offline e Upload
-
-### 🎶 Player de música
-- Play, pause, avançar e voltar
-- Barra de progresso interativa (arrastável)
-- Modo **shuffle** (aleatório) e modo **repeat** (repetir fila)
-- Reprodução de arquivos de áudio e de músicas do YouTube
-
-### ❤️ Favoritos
-- Adicionar e remover músicas dos favoritos
-- Tela exclusiva de favoritos, atualizada ao entrar na página
-
-### 📀 Playlists
-- Criar playlists personalizadas
-- Adicionar e remover músicas
-- Excluir playlists inteiras
-- Visualização exclusiva por playlist
-
-### 📤 Upload de músicas
-- Envio de arquivos **MP3**, **WAV** e **OGG**
-- Armazenamento no **Cloudinary**
-- Organização por usuário autenticado
-- Editar, excluir e baixar as músicas enviadas
-- Modo **Offline**, com importação de arquivos MP3
-
-### 🔍 Busca no YouTube
-- Busca de músicas pela **YouTube Data API v3**
-- Resultados com capa, título e artista
-- Reprodução direta no player integrado
-
-### 🔥 Top 10 do YouTube
-- As 10 músicas mais populares do momento
-- Reprodução instantânea no player
-
----
-
-## 🛠️ Tecnologias
-
-**Front-end**
-- React.js com Vite
-- Lucide Icons
-- React YouTube
-- CSS inline (objetos de estilo)
-- Deploy no Netlify
-
-**Back-end**
-- Node.js e Express.js
-- MongoDB com Mongoose
-- Passport.js (estratégia Google OAuth)
-- express-session e CORS
-- Multer (upload de arquivos)
-- Cloudinary (armazenamento de áudio)
-- YouTube Data API v3
-- Deploy no Render
-
----
-
-## 🧠 Decisões técnicas
-
-- **Google OAuth 2.0 com Passport.js:** o usuário entra com a conta Google, sem criar senha, e o back-end controla a sessão por cookie.
-- **Cloudinary para os áudios:** os arquivos enviados ficam fora do servidor da aplicação e fora do banco de dados, que guarda apenas os dados da música e o endereço do arquivo.
-- **YouTube Data API v3 e player incorporado:** a busca usa a API oficial, e a reprodução usa o player do próprio YouTube, sem baixar nem copiar conteúdo.
-- **MongoDB com Mongoose:** usuários, playlists e favoritos têm estrutura flexível e se encaixam bem em documentos.
-- **Front-end e back-end separados:** o React (Vite) conversa com a API Express por requisições HTTP, o que permite publicar cada parte em um serviço diferente.
-- **Variáveis de ambiente:** chaves e senhas ficam no arquivo `.env`, que não é enviado ao GitHub.
-
----
-
-## 📁 Estrutura do projeto
+## Estrutura
 
 ```
-Moises-s-Music/
-├── frontend/              # Aplicação React + Vite
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── App.jsx
-│   └── package.json
-│
-├── backend/               # API Node.js + Express
-│   ├── models/
-│   ├── routes/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── config/
-│   └── server.js
-│
-└── README.md
+backend/
+  server.js           conexão com o banco e início da API
+  src/app.js          segurança, sessão e rotas
+  src/routes/         músicas, playlists, favoritos e YouTube
+  src/services/       YouTube e Cloudinary
+  test/
+frontend/
+  public/sw.js        abertura do site sem internet
+  src/hooks/          player, biblioteca do usuário e buscas
+  src/pages/
+  src/components/
+  test/
 ```
 
----
+## Rodar no computador
 
-## ⚙️ Como rodar localmente
-
-### Pré-requisitos
-
-- [Node.js](https://nodejs.org/) 18 ou superior
-- [Git](https://git-scm.com/)
-- Conta no [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-- Conta no [Cloudinary](https://cloudinary.com/)
-- Credenciais de **Google OAuth** (Google Cloud Console)
-- Chave da **YouTube Data API v3**
-
-### 1. Clonar o repositório
+Você precisa do Node.js 22.24 ou mais novo, um banco MongoDB e as chaves do [Google OAuth](https://console.cloud.google.com/apis/credentials), da YouTube Data API v3 e do [Cloudinary](https://cloudinary.com/).
 
 ```bash
 git clone https://github.com/Moises-Warlen/Moises-s-Music.git
-cd Moises-s-Music
-```
-
-### 2. Configurar e iniciar o back-end
-
-```bash
-cd backend
+cd Moises-s-Music/backend
+cp .env.example .env    # preencha as chaves
 npm install
-```
-
-Crie um arquivo `.env` dentro da pasta `backend` com as variáveis abaixo:
-
-```env
-PORT=5000
-MONGO_URI=sua_string_de_conexao_do_mongodb
-SESSION_SECRET=um_segredo_longo_e_aleatorio
-
-GOOGLE_CLIENT_ID=seu_google_client_id
-GOOGLE_CLIENT_SECRET=seu_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:5000/auth/google/callback
-
-CLOUDINARY_CLOUD_NAME=seu_cloud_name
-CLOUDINARY_API_KEY=sua_api_key
-CLOUDINARY_API_SECRET=seu_api_secret
-
-YOUTUBE_API_KEY=sua_chave_da_youtube_api
-
-FRONTEND_URL=http://localhost:5173
-```
-
-Inicie a API:
-
-```bash
 npm run dev
 ```
-
-### 3. Configurar e iniciar o front-end
 
 Em outro terminal:
 
 ```bash
-cd frontend
+cd Moises-s-Music/frontend
 npm install
-```
-
-Crie um arquivo `.env` dentro da pasta `frontend`:
-
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-Inicie a aplicação:
-
-```bash
 npm run dev
 ```
 
-Acesse `http://localhost:5173` no navegador.
+Abra `http://localhost:5173`. No Google, autorize o endereço `http://localhost:3333/auth/google/callback`.
 
----
+## Testes
 
-## 🔒 Segurança
+```bash
+cd backend && npm test     # usa um MongoDB em localhost:27017 ou o de MONGO_TEST_URI
+cd frontend && npm test
+```
 
-- Nunca envie o arquivo `.env` para o GitHub (ele está no `.gitignore`).
-- Se alguma chave for exposta por engano, gere uma nova no painel do serviço correspondente.
+Os testes da API apagam o banco que usam. Nunca aponte `MONGO_TEST_URI` para o banco real.
 
----
+## Publicação
 
-## ⚖️ Aviso sobre direitos autorais
+O passo a passo está em [docs/publicacao.md](docs/publicacao.md).
 
-Este é um projeto educacional, sem fins comerciais. O upload deve ser feito apenas com arquivos de áudio próprios ou com permissão de uso. As músicas do YouTube são reproduzidas pelo player oficial, sem download ou cópia do conteúdo. O projeto não tem relação com o Spotify.
+## Direitos autorais
 
----
+Projeto pessoal, sem fins comerciais. Envie só áudios seus ou com permissão de uso.
 
-## 🚧 Próximos passos
+## Autor
 
-- Testes automatizados no back-end e no front-end
-- Pipeline de integração contínua (GitHub Actions)
-- Estilização com CSS Modules ou Tailwind, no lugar do CSS inline
-- Fila de reprodução editável
-
----
-
-## 👤 Autor
-
-Desenvolvido por **Moisés Warlen Dos Reis**.
-
-- LinkedIn: https://www.linkedin.com/in/moiseswalen
-- GitHub: https://github.com/Moises-Warlen
+**Moisés Warlen Dos Reis** · [LinkedIn](https://www.linkedin.com/in/moiseswalen) · [GitHub](https://github.com/Moises-Warlen)

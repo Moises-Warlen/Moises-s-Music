@@ -1,25 +1,38 @@
 {
-  "name": "moises-music-backend",
-  "version": "1.0.0",
-  "description": "Backend do Moises Music",
+  "name": "player-de-musica-api",
+  "version": "1.1.0",
+  "description": "API do Player de Música Web",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test --test-concurrency=1"
   },
   "dependencies": {
-    "cloudinary": "^1.41.3",
+    "cloudinary": "^2.12.1",
+    "connect-mongo": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^16.6.1",
-    "express": "^4.22.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
-    "mongoose": "^8.24.0",
-    "multer": "^1.4.5-lts.1",
+    "helmet": "^8.3.1",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.4"
+    "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=22.24 <25"
+  },
+  "private": true,
+  "overrides": {
+    "connect-mongo": {
+      "mongodb": "^7.9.1"
+    }
   }
 }
