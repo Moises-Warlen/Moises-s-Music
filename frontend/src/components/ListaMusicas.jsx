@@ -19,21 +19,23 @@ function Linha({ musica, numero, ativa, tocando, detalhe, favorita, aoTocar, aoF
         </span>
         {detalhe && <span className="linha-detalhe">{detalhe}</span>}
       </button>
-      <button
-        className={favorita ? "icone marcado" : "icone"}
-        aria-pressed={favorita}
-        aria-label={`Favoritar ${musica.titulo}`}
-        onClick={aoFavoritar}
-      >
-        <Heart size={18} fill={favorita ? "currentColor" : "none"} />
-      </button>
-      <Opcoes titulo={musica.titulo} itens={opcoes} />
+      {aoFavoritar && (
+        <button
+          className={favorita ? "icone marcado" : "icone"}
+          aria-pressed={favorita}
+          aria-label={`Favoritar ${musica.titulo}`}
+          onClick={aoFavoritar}
+        >
+          <Heart size={18} fill={favorita ? "currentColor" : "none"} />
+        </button>
+      )}
+      {opcoes && <Opcoes titulo={musica.titulo} itens={opcoes} />}
     </li>
   );
 }
 
 export default function ListaMusicas({ musicas, detalhe, numerada, playlist }) {
-  const { player, idsFavoritos, favoritar, opcoesDe } = useContext(AcoesDaLista);
+  const { player, idsFavoritos, favoritar, opcoesDe, comConta } = useContext(AcoesDaLista);
   return (
     <ul className="lista">
       {musicas.map((musica, indice) => {
@@ -48,8 +50,8 @@ export default function ListaMusicas({ musicas, detalhe, numerada, playlist }) {
             detalhe={detalhe?.(musica)}
             favorita={idsFavoritos.has(musica.id)}
             aoTocar={() => (ativa ? player.alternar() : player.tocar(musicas, musica))}
-            aoFavoritar={() => favoritar(musica)}
-            opcoes={opcoesDe(musica, playlist)}
+            aoFavoritar={comConta && (() => favoritar(musica))}
+            opcoes={comConta && opcoesDe(musica, playlist)}
           />
         );
       })}

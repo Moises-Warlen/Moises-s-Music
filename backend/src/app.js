@@ -2,6 +2,7 @@ const path = require("node:path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const mongoose = require("mongoose");
 const session = require("express-session");
 const multer = require("multer");
 
@@ -54,6 +55,14 @@ function criarApp({ config, youtube, armazenamento, sessoes }) {
 
   // Rotas públicas, sem sessão e sem banco.
   app.use("/api", rotasYoutube(youtube));
+
+  if (!config.loginLigado) {
+    app.get("/api/me", (req, res) => res.json({ user: null, login: false }));
+  }
+  app.use("/auth", (req, res, next) => {
+    if (config.loginLigado && mongoose.connection.readyState === 1) return next();
+    res.redirect(`${config.frontendUrl}/?login=erro`);
+  });
 
   const mesmoEndereco = config.frontendUrl === config.backendUrl;
   config.cookie = {

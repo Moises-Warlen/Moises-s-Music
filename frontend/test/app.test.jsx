@@ -74,6 +74,16 @@ test("visitante usa o site e recebe o convite para entrar", async () => {
   expect(links[0].href).toBe("http://localhost:3333/auth/google");
 });
 
+test("com o login desligado, mostra só o que funciona sem conta", async () => {
+  servidor["GET /me"] = { user: null, login: false };
+  servidor["GET /trending-music"] = { dados: musicas };
+  abrir("favoritos");
+  await screen.findByRole("heading", { name: "As músicas do YouTube em um player só" });
+  await screen.findByRole("button", { name: "Tocar Primeira" });
+  expect(screen.queryByRole("link", { name: /Entrar|Favoritos|Playlists|Offline/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Favoritar|Opções/ })).toBeNull();
+});
+
 test("abre a playlist com barra no nome e remove a música certa", async () => {
   servidor[`POST /playlists/${encodeURIComponent("Rock/Pop")}/remove`] = { success: true };
   const { tela } = abrir(`playlists/${encodeURIComponent("Rock/Pop")}`);

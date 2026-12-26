@@ -39,6 +39,8 @@ function carregarConfig(env = process.env) {
     if (producao) console.warn("SESSION_SECRET não configurada: os logins caem a cada reinício.");
   }
 
+  const google = { clientID: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET };
+
   return {
     producao,
     porta,
@@ -49,7 +51,9 @@ function carregarConfig(env = process.env) {
     segredoSessao,
     mongoUri: env.MONGO_URI,
     youtubeApiKey: env.YOUTUBE_API_KEY,
-    google: { clientID: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET },
+    google,
+    // Sem banco ou sem as chaves do Google, o site funciona só para visitantes.
+    loginLigado: Boolean(env.MONGO_URI && google.clientID && google.clientSecret),
     cloudinary: {
       cloud_name: env.CLOUDINARY_CLOUD_NAME,
       api_key: env.CLOUDINARY_API_KEY,

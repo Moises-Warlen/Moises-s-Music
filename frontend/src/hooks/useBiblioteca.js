@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../lib/api";
+import { api, apiNoMesmoEndereco } from "../lib/api";
 import { guardarOffline, listarOffline, removerOffline } from "../lib/offline";
 
 const CHAVE_USUARIO = "usuario";
@@ -21,6 +21,7 @@ const guardarUsuario = (usuario) =>
 // Conta do usuário e tudo o que pertence a ela.
 export function useBiblioteca({ avisar, conectado }) {
   const [usuario, setUsuario] = useState(usuarioGuardado);
+  const [loginLigado, setLoginLigado] = useState(!apiNoMesmoEndereco);
   const [situacao, setSituacao] = useState("verificando");
   const [dados, setDados] = useState(VAZIA);
   const [carregada, setCarregada] = useState(false);
@@ -42,9 +43,10 @@ export function useBiblioteca({ avisar, conectado }) {
     if (!conectado) return;
     let ativo = true;
     api
-      .usuario()
-      .then((conta) => {
+      .conta()
+      .then(({ user: conta, login = true }) => {
         if (!ativo) return;
+        setLoginLigado(login);
         if (conta) {
           guardarUsuario(conta);
           setUsuario(conta);
@@ -115,6 +117,7 @@ export function useBiblioteca({ avisar, conectado }) {
   return {
     ...dados,
     usuario,
+    comConta: loginLigado || Boolean(usuario),
     situacao,
     carregada,
     offline,

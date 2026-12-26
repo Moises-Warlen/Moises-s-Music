@@ -7,6 +7,7 @@ const { criarYoutube } = require("../src/services/youtube");
 
 const BANCO = process.env.MONGO_TEST_URI || "mongodb://127.0.0.1:27017/player_teste";
 const SITE = "http://localhost:5173";
+const LOGIN = { MONGO_URI: BANCO, GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "segredo" };
 
 const conectar = async () => {
   await mongoose.connect(BANCO, { serverSelectionTimeoutMS: 5000 });
@@ -35,7 +36,7 @@ function criarArmazenamentoFalso() {
 }
 
 function montarApp({ env = {}, buscar, armazenamento = criarArmazenamentoFalso() } = {}) {
-  const config = carregarConfig({ SESSION_SECRET: "teste", ...env });
+  const config = carregarConfig({ ...LOGIN, SESSION_SECRET: "teste", ...env });
   const sessoes = new session.MemoryStore();
   const youtube = criarYoutube({ apiKey: "chave", buscar });
   const app = criarApp({ config, youtube, armazenamento, sessoes });

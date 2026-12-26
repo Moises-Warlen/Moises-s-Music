@@ -9,8 +9,6 @@ before(conectar);
 after(desconectar);
 afterEach(() => mock.restoreAll());
 
-const env = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "segredo" };
-
 function simularGoogle(perfil) {
   mock.method(OAuth2.prototype, "getOAuthAccessToken", (codigo, opcoes, fim) => fim(null, "token", null, {}));
   mock.method(OAuth2.prototype, "get", (url, token, fim) => fim(null, JSON.stringify(perfil)));
@@ -20,7 +18,7 @@ const perfil = { sub: "1", name: "Ana", email: "ana@gmail.com", email_verified: 
 
 test("completa o login com Google e mantém a sessão", async () => {
   simularGoogle(perfil);
-  const navegador = request.agent(montarApp({ env }).app);
+  const navegador = request.agent(montarApp().app);
 
   const ida = await navegador.get("/auth/google");
   const destino = new URL(ida.headers.location);
@@ -37,14 +35,14 @@ test("completa o login com Google e mantém a sessão", async () => {
 
 test("recusa um retorno que não começou neste navegador", async () => {
   simularGoogle(perfil);
-  const navegador = request.agent(montarApp({ env }).app);
+  const navegador = request.agent(montarApp().app);
   const volta = await navegador.get("/auth/google/callback").query({ code: "codigo", state: "inventado" });
   assert.equal(volta.headers.location, "http://localhost:5173/?login=erro");
   assert.equal((await navegador.get("/api/me")).body.user, null);
 });
 
 test("em produção, o cookie funciona entre o site e a API", async () => {
-  const { app } = montarApp({ env: { ...env, NODE_ENV: "production" } });
+  const { app } = montarApp({ env: { NODE_ENV: "production" } });
   const ida = await request(app).get("/auth/google").set("X-Forwarded-Proto", "https");
   assert.match(ida.headers["set-cookie"][0], /HttpOnly; Secure; SameSite=None/);
   assert.match(ida.headers.location, /moises-s-music\.onrender\.com%2Fauth%2Fgoogle%2Fcallback/);
@@ -52,9 +50,16 @@ test("em produção, o cookie funciona entre o site e a API", async () => {
 
 test("no Azure, site e API usam o mesmo endereço", async () => {
   const { app, config } = montarApp({
-    env: { ...env, NODE_ENV: "production", SERVE_FRONTEND: "true", WEBSITE_HOSTNAME: "x.azurewebsites.net" }
+    env: { NODE_ENV: "production", SERVE_FRONTEND: "true", WEBSITE_HOSTNAME: "x.azurewebsites.net" }
   });
   assert.equal(config.frontendUrl, "https://x.azurewebsites.net");
   const ida = await request(app).get("/auth/google").set("X-Forwarded-Proto", "https");
   assert.match(ida.headers["set-cookie"][0], /SameSite=Lax/);
+});
+
+test("sem banco configurado, o site avisa que o login está desligado", async () => {
+  const { app } = montarApp({ env: { MONGO_URI: "" } });
+  assert.deepEqual((await request(app).get("/api/me")).body, { user: null, login: false });
+  const ida = await request(app).get("/auth/google");
+  assert.equal(ida.headers.location, "http://localhost:5173/?login=erro");
 });

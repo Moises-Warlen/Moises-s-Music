@@ -2,6 +2,9 @@ const API_URL =
   import.meta.env.VITE_API_URL ??
   (import.meta.env.DEV ? "http://localhost:3333" : "https://moises-s-music.onrender.com");
 
+// Quando a API também entrega o site, ela pode estar rodando sem login.
+export const apiNoMesmoEndereco = API_URL === "";
+
 export const enderecoLogin = `${API_URL}/auth/google`;
 
 const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -43,7 +46,7 @@ async function pedirComEspera(caminho, opcoes) {
 const naPlaylist = (nome, acao = "") => `/playlists/${encodeURIComponent(nome)}${acao}`;
 
 export const api = {
-  usuario: () => pedirComEspera("/me").then((r) => r.user),
+  conta: () => pedirComEspera("/me"),
   sair: () => pedir("/logout", { metodo: "POST" }),
 
   musicas: () => pedir("/musicas").then((r) => r.dados),

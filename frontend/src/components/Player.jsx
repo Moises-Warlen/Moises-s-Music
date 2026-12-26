@@ -45,9 +45,11 @@ export default function Player({ player, favorita, aoFavoritar }) {
           <strong title={atual.titulo}>{atual.titulo}</strong>
           <span>{atual.artista}</span>
         </div>
-        <button className={favorita ? "icone marcado" : "icone"} aria-pressed={favorita} aria-label="Favoritar a música atual" onClick={aoFavoritar}>
-          <Heart size={18} fill={favorita ? "currentColor" : "none"} />
-        </button>
+        {aoFavoritar && (
+          <button className={favorita ? "icone marcado" : "icone"} aria-pressed={favorita} aria-label="Favoritar a música atual" onClick={aoFavoritar}>
+            <Heart size={18} fill={favorita ? "currentColor" : "none"} />
+          </button>
+        )}
       </div>
 
       <div className="player-controles">

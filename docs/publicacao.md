@@ -21,6 +21,7 @@ O site usa a API de `VITE_API_URL`. Sem essa variável, usa o endereço atual do
 1. Crie um App Service **Linux**, **Node 24 LTS**, plano **F1**.
 2. Em *Configuração > Comando de inicialização*, use `node backend/server.js`.
 3. Em *Variáveis de ambiente*, cadastre as de `.env.example`, mais `NODE_ENV=production`, `SERVE_FRONTEND=true` e `SCM_DO_BUILD_DURING_DEPLOYMENT=false`. O endereço do site é detectado sozinho.
+   Sem `MONGO_URI` ou sem as chaves do Google, o site funciona só com a busca e esconde o login. Ele volta quando as variáveis forem cadastradas.
 4. Crie uma identidade gerenciada com credencial federada para este repositório (branch `main`) e dê a ela a função *Colaborador de Site* só neste App Service.
 5. No GitHub, em *Settings > Secrets and variables > Actions > Variables*, cadastre `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` e `AZURE_WEBAPP_NAME`.
 6. Na aba *Actions*, rode **Publicar no Azure**.

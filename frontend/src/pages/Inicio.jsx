@@ -6,7 +6,7 @@ import { formatarVisualizacoes } from "../lib/formato";
 const naBuscaDoYoutube = (nome) => `https://www.youtube.com/results?search_query=${encodeURIComponent(nome)}`;
 
 function EmAltaOuAviso({ emAlta, conectado, demorando, children }) {
-  if (!conectado) return <Vazio titulo="Você está sem internet" texto="Suas músicas guardadas continuam na página Offline." />;
+  if (!conectado) return <Vazio titulo="Você está sem internet" texto="Músicas guardadas continuam na página Offline." />;
   if (emAlta.situacao === "carregando") {
     return <Carregando texto={demorando && "O servidor gratuito estava dormindo e está ligando. Pode levar até um minuto."} />;
   }
@@ -20,16 +20,20 @@ function EmAltaOuAviso({ emAlta, conectado, demorando, children }) {
   return children;
 }
 
-export function Inicio({ emAlta, conectado, demorando, usuario, musicas, tocarTodas }) {
+export function Inicio({ emAlta, conectado, demorando, usuario, comConta, musicas, tocarTodas }) {
   return (
     <>
       {usuario ? (
         <Cabecalho titulo={`Olá, ${usuario.nome.split(" ")[0]}`} detalhe="O que vamos ouvir hoje?" />
       ) : (
         <section className="boas-vindas">
-          <h1>Suas músicas e as do YouTube em um player só</h1>
-          <p>Busque e ouça sem cadastro. Entre com o Google para criar playlists, favoritar e enviar seus áudios.</p>
-          <BotaoEntrar />
+          <h1>{comConta ? "Suas músicas e as do YouTube em um player só" : "As músicas do YouTube em um player só"}</h1>
+          <p>
+            {comConta
+              ? "Busque e ouça sem cadastro. Entre com o Google para criar playlists, favoritar e enviar seus áudios."
+              : "Busque uma música ou veja o que está em alta no Brasil. Não precisa de cadastro."}
+          </p>
+          {comConta && <BotaoEntrar />}
         </section>
       )}
 

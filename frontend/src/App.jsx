@@ -14,10 +14,10 @@ import { Favoritos, MinhasMusicas, Offline, Playlist, Playlists } from "./pages/
 const PAGINAS = [
   { id: "inicio", nome: "Início", Icone: Home },
   { id: "em-alta", nome: "Em alta", Icone: Flame },
-  { id: "musicas", nome: "Músicas", Icone: Music },
-  { id: "favoritos", nome: "Favoritos", Icone: Heart },
-  { id: "playlists", nome: "Playlists", Icone: ListMusic },
-  { id: "offline", nome: "Offline", Icone: Download }
+  { id: "musicas", nome: "Músicas", Icone: Music, daConta: true },
+  { id: "favoritos", nome: "Favoritos", Icone: Heart, daConta: true },
+  { id: "playlists", nome: "Playlists", Icone: ListMusic, daConta: true },
+  { id: "offline", nome: "Offline", Icone: Download, daConta: true }
 ];
 
 function decodificarNome(nome) {
@@ -64,7 +64,8 @@ export default function App() {
   const { registrarAudio, ...player } = usePlayer({ avisar, conectado, idsOffline: biblioteca.idsOffline });
   const demorando = useDemora(conectado && emAlta.situacao === "carregando");
 
-  const { usuario } = biblioteca;
+  const { usuario, comConta } = biblioteca;
+  const visiveis = PAGINAS.filter(({ id, daConta }) => comConta || !daConta || (id === "offline" && biblioteca.offline.length > 0));
 
   // O login com Google volta para cá com ?login=erro quando não dá certo.
   useEffect(() => {
@@ -97,10 +98,11 @@ export default function App() {
     ].filter(Boolean);
   };
 
-  const [secao, parametro] = pagina.split("/");
+  const [pedida, parametro] = pagina.split("/");
+  const secao = pedida === "busca" || visiveis.some(({ id }) => id === pedida) ? pedida : "inicio";
   const paginas = {
     inicio: () => (
-      <Inicio emAlta={emAlta} conectado={conectado} demorando={demorando} usuario={usuario} musicas={biblioteca.musicas} tocarTodas={tocarTodas} />
+      <Inicio emAlta={emAlta} conectado={conectado} demorando={demorando} usuario={usuario} comConta={comConta} musicas={biblioteca.musicas} tocarTodas={tocarTodas} />
     ),
     "em-alta": () => <EmAlta emAlta={emAlta} conectado={conectado} demorando={demorando} tocarTodas={tocarTodas} />,
     busca: () => <Busca busca={busca} />,
@@ -153,7 +155,7 @@ export default function App() {
         <a className="marca" href="#/inicio">
           <img src="/favicon.svg" alt="" /> <span>Player de Música</span>
         </a>
-        {PAGINAS.map(({ id, nome, Icone }) => (
+        {visiveis.map(({ id, nome, Icone }) => (
           <a key={id} className="menu-item" href={`#/${id}`} aria-current={secao === id ? "page" : undefined}>
             <Icone size={20} aria-hidden="true" /> <span>{nome}</span>
           </a>
@@ -175,7 +177,7 @@ export default function App() {
             </button>
           </div>
         ) : (
-          <BotaoEntrar curto />
+          comConta && <BotaoEntrar curto />
         )}
       </div>
 
@@ -185,8 +187,8 @@ export default function App() {
             <WifiOff size={16} aria-hidden="true" /> Sem internet. Só as músicas guardadas em Offline tocam agora.
           </p>
         )}
-        <AcoesDaLista value={{ player, idsFavoritos: biblioteca.idsFavoritos, favoritar, opcoesDe }}>
-          {(paginas[secao] || paginas.inicio)()}
+        <AcoesDaLista value={{ player, idsFavoritos: biblioteca.idsFavoritos, favoritar, opcoesDe, comConta }}>
+          {paginas[secao]()}
         </AcoesDaLista>
       </main>
 
@@ -195,7 +197,7 @@ export default function App() {
       <Player
         player={player}
         favorita={biblioteca.idsFavoritos.has(player.atual?.id)}
-        aoFavoritar={() => favoritar(player.atual)}
+        aoFavoritar={comConta && (() => favoritar(player.atual))}
       />
 
       {dialogo?.tipo === "enviar" && <EnviarMusica aoFechar={fecharDialogo} aoEnviar={biblioteca.enviarMusica} />}

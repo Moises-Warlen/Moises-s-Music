@@ -19,12 +19,11 @@ async function buscarOuCriarUsuario(profile) {
 
 function configurarLogin(config) {
   const passport = new Passport();
-  const configurado = Boolean(config.google.clientID && config.google.clientSecret);
 
   passport.serializeUser((usuario, done) => done(null, usuario));
   passport.deserializeUser((usuario, done) => done(null, usuario));
 
-  if (configurado) {
+  if (config.loginLigado) {
     passport.use(
       new GoogleStrategy(
         {
@@ -42,12 +41,10 @@ function configurarLogin(config) {
   const falhou = `${config.frontendUrl}/?login=erro`;
 
   rotas.get("/auth/google", (req, res, next) => {
-    if (!configurado) return res.redirect(falhou);
     passport.authenticate("google", { scope: ["profile", "email"] })(req, res, next);
   });
 
   rotas.get("/auth/google/callback", (req, res, next) => {
-    if (!configurado) return res.redirect(falhou);
     passport.authenticate("google", (erro, usuario) => {
       if (erro) console.error("Erro no login com Google:", erro.message);
       if (erro || !usuario) return res.redirect(falhou);
